@@ -1,0 +1,8 @@
+{
+  "name": "Library",
+  "description": "The shared engine for mods. They add and change things through it, so they don't get in each other's way. It does nothing by itself.",
+  "author": "MrKoby07",
+  "homepage": "https://github.com/Master3307/BHL-Library",
+  "license": "MIT",
+  "updates": "https://github.com/Master3307/BHL-Library"
+}
