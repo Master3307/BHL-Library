@@ -17,7 +17,7 @@ namespace BattleheartMods
         private const string Name = "BHL Panel";
         private const float Fade = .12f;
 
-        protected static readonly Color Ink = new Color(.27f, .16f, .07f), Grey = new Color(.6f, .6f, .57f), Red = new Color(1, .25f, .2f);
+        protected static readonly Color Green = new Color(.55f, .9f, .35f), Ink = new Color(.27f, .16f, .07f), Grey = new Color(.6f, .6f, .57f), Red = new Color(1, .25f, .2f), Gold = new Color(1, .82f, .35f);
 
         private static Panel current;
         private static bool untilRelease;
@@ -211,6 +211,41 @@ namespace BattleheartMods
             Sound();
             return true;
         }
+
+        /// <summary>An arrow at each end of a place. Returns -1 or 1 if one was clicked, else 0. What goes between them is up to you.</summary>
+        protected static int Arrows(Rect place)
+        {
+            var step = 0;
+            if (Button(new Rect(place.x, place.y, 50, place.height), "<", false, 28)) step = -1;
+            if (Button(new Rect(place.xMax - 50, place.y, 50, place.height), ">", false, 28)) step = 1;
+            return step;
+        }
+
+        /// <summary>A slider with an arrow at each end. Returns the new value.</summary>
+        /// <param name="name">Tells the sliders of a window apart while one is dragged.</param>
+        /// <param name="step">What one click on an arrow changes. Dragging also stops only at such steps, counted from zero.</param>
+        /// <param name="text">What to write above it, such as "50 %".</param>
+        protected float Slider(Rect place, string name, float now, float least, float most, float step, string text)
+        {
+            var wanted = now + Arrows(place) * step;
+            var track = new Rect(place.x + 70, place.y + place.height / 2 + 9, place.width - 140, 6);
+            if (Event.current.type == EventType.MouseDown && Over(new Rect(track.x - 10, place.y, track.width + 20, place.height)) || Event.current.type == EventType.MouseDrag && dragged == name)
+            {
+                dragged = name;
+                wanted = Mathf.Lerp(least, most, (Event.current.mousePosition.x - track.x) / track.width);
+                Event.current.Use();
+            }
+            if (Event.current.rawType == EventType.MouseUp) dragged = null;
+
+            Write(new Rect(track.x, place.y - 2, track.width, 30), text, 23, Color.white, TextAnchor.MiddleCenter);
+            Fill(track, new Color(.35f, .3f, .22f));
+            var at = track.x + track.width * Mathf.InverseLerp(least, most, now);
+            Fill(new Rect(track.x, track.y, at - track.x, track.height), Gold);
+            Fill(new Rect(at - 5, track.y - 6, 10, 18), Color.white);
+            return wanted == now ? now : Mathf.Clamp((float)Math.Round(Math.Round(wanted / step) * step, 3), least, most);
+        }
+
+        private string dragged;
 
         /// <summary>An item slot. A picture that isn't loaded yet leaves it empty.</summary>
         protected static bool Slot(Rect place, Texture icon)

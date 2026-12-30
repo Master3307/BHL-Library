@@ -10,7 +10,7 @@ using UnityEngine;
 namespace BattleheartMods
 {
     /// <summary>Puts everything mods have added into the game, and keeps it out of the game's own part of the saves.</summary>
-    [BepInPlugin(Library.Guid, "BHL Library", "0.1.0")]
+    [BepInPlugin(Library.Guid, "BHL Library", "0.2.0")]
     public class LibraryPlugin : BaseUnityPlugin
     {
         // What the hero wears and wields. Each holds the number of an item, or -1.
