@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -10,7 +11,7 @@ using UnityEngine;
 namespace BattleheartMods
 {
     /// <summary>Puts everything mods have added into the game, and keeps it out of the game's own part of the saves.</summary>
-    [BepInPlugin(Library.Guid, "BHL Library", "0.2.1")]
+    [BepInPlugin(Library.Guid, "BHL Library", "1.0.0")]
     public class LibraryPlugin : BaseUnityPlugin
     {
         // What the hero wears and wields. Each holds the number of an item, or -1.
@@ -40,12 +41,26 @@ namespace BattleheartMods
             public int[] Slots;
         }
 
+        private ConfigEntry<KeyCode> key;
+
         private void Awake()
         {
             log = Logger;
+            key = Config.Bind("General", "Key", KeyCode.F2, "Opens and closes the menu of all menus.");
             var harmony = new Harmony(Info.Metadata.GUID);
             Install(harmony);
             Panel.Install(harmony);
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(key.Value)) OpenMenu();
+        }
+
+        /// <summary>Opens the window with the menus of all mods. The mod manager and the pause menu call this.</summary>
+        public void OpenMenu()
+        {
+            Panel.Toggle<MenusPanel>();
         }
 
         internal static void Install(Harmony harmony)
@@ -72,11 +87,13 @@ namespace BattleheartMods
 
         private void Start()
         {
+            Logger.LogInfo("Added by mods: items " + Library.Items.Count + ", hairstyles " + Library.Heads.Count + ", places " + Library.Places.Count);
             foreach (var problem in Library.Problems()) Logger.LogWarning(Library.NameOf(problem.Key) + ": " + problem.Value);
             // Two mods that can stop the same piece of the game may be fine. For whoever looks for the reason of something strange, it is a hint.
+            // The windows of the library and the mod manager stop the game together on purpose.
             foreach (var method in Harmony.GetAllPatchedMethods().ToArray())
             {
-                var owners = Harmony.GetPatchInfo(method).Prefixes.Where(p => p.PatchMethod.ReturnType == typeof(bool)).Select(p => Library.NameOf(p.owner)).Distinct().ToArray();
+                var owners = Harmony.GetPatchInfo(method).Prefixes.Where(p => p.PatchMethod.ReturnType == typeof(bool) && p.PatchMethod.Name != nameof(Panel.GameMayRun)).Select(p => Library.NameOf(p.owner)).Distinct().ToArray();
                 if (owners.Length > 1) Logger.LogInfo("Can all stop " + method.DeclaringType.Name + "." + method.Name + ": " + string.Join(", ", owners));
             }
         }

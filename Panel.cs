@@ -36,7 +36,13 @@ namespace BattleheartMods
 
         protected string Title;
 
+        /// <summary>Whether the window is on its way out, for example because another one was opened.</summary>
+        protected bool Closing { get { return closing; } }
+
         protected abstract void Draw();
+
+        /// <summary>For something that fills the screen by itself: true leaves out the frame, the darkness and the cross.</summary>
+        protected virtual bool Bare { get { return false; } }
 
         /// <summary>Keeps the game from reacting to anything while a window is open. The library does this for all mods.</summary>
         internal static void Install(Harmony harmony)
@@ -143,7 +149,7 @@ namespace BattleheartMods
             Destroy(gameObject, Fade * Mathf.Max(previousTime, .0001f));
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             if (current != this) return;
             current = null;
@@ -166,6 +172,11 @@ namespace BattleheartMods
         private void OnGUI()
         {
             Prepare();
+            if (Bare)
+            {
+                Draw();
+                return;
+            }
 
             // Mouse clicks still arrive while the window fades out, but no longer do anything.
             if (closing && Event.current.type != EventType.Repaint) return;

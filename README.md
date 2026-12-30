@@ -13,9 +13,19 @@ Mods hand the library what they want to add or change, and it takes care that th
 
 If two mods want the same thing, the game goes on and [BHL Mod Manager](https://github.com/Master3307/BHL-Mod-Manager) shows which ones. Saves stay usable without mods. None of the game's files are changed.
 
-By itself the library does nothing you would notice. You need it if another mod asks for it.
+Players need it if another mod asks for it. It also has a menu that opens all other mod menus, with <kbd>F2</kbd>:
 
-Do you want to make a mod? Everything is explained in the [modding guide](https://github.com/Master3307/BHL-Modding-Guide).
+<p align="center"><img src="screenshots/menus.png" alt="A menu with a button for each mod that has a menu" width="600"></p>
+
+Do you want to make a mod? Everything is explained in the [modding guide](https://bhl-modding-guide.master3307.org).
+
+<h2>⚙️・Settings</h2>
+
+Change them in [BHL Mod Manager](https://github.com/Master3307/BHL-Mod-Manager), or in the file of this mod in `BepInEx/config`.
+
+| Setting | At first | |
+| :--- | :---: | :--- |
+| Key | F2 | Opens and closes the menu of all mod menus. |
 
 <h2>📦・Install</h2>
 
@@ -29,7 +39,7 @@ To remove the mod, use the mod manager or delete the file. Your saves keep worki
 
 - **[All mods](https://github.com/Master3307/BHL-Mod-List)**: every mod for the game, with pictures of what they do
 - **[Mod Manager](https://github.com/Master3307/BHL-Mod-Manager)**: install, update and set up mods inside the game
-- **[Modding guide](https://github.com/Master3307/BHL-Modding-Guide)**: make your own mod, with templates
+- **[Modding guide](https://bhl-modding-guide.master3307.org)**: play with mods or make your own, step by step
 
 <h2>🔨・Build</h2>
 
