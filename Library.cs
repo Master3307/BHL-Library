@@ -129,6 +129,42 @@ namespace BattleheartMods
             Remarks.Add(new KeyValuePair<string, Func<string, string>>(mod, remark));
         }
 
+        /// <summary>Adds a line to the pause menu, between "Resume" and "Quit".</summary>
+        /// <param name="click">What a click does, such as opening your window.</param>
+        /// <param name="when">Says whether it should be there now, for example because of a setting. Always, if you leave it out.</param>
+        public static void AddPauseEntry(string mod, string id, string text, Action click, Func<bool> when = null)
+        {
+            Add(Buttons.Pause, new Buttons.Entry { Mod = mod, Id = id, Text = text, Click = character => click(), When = when });
+        }
+
+        /// <summary>Adds a button to the map, at the bottom left beside the gear.</summary>
+        /// <param name="icon">A square picture, white with a soft shadow like the ones beside it.</param>
+        public static void AddMapButton(string mod, string id, Texture2D icon, Action click, Func<bool> when = null)
+        {
+            Add(Buttons.Map, new Buttons.Entry { Mod = mod, Id = id, Icon = icon, Click = character => click(), When = when });
+        }
+
+        /// <summary>Adds a button under the list of characters, between "New" and "Quit".</summary>
+        /// <param name="icon">A square white picture. It gets the game's frame and the colour of its paper.</param>
+        public static void AddListButton(string mod, string id, Texture2D icon, Action click, Func<bool> when = null)
+        {
+            Add(Buttons.List, new Buttons.Entry { Mod = mod, Id = id, Icon = icon, Click = character => click(), When = when });
+        }
+
+        /// <summary>Adds a button beside each character, in the row that the gear opens.</summary>
+        /// <param name="icon">A square picture in the style of the paper and the bin there.</param>
+        /// <param name="click">Gets the number of the character. Its save is PlayerPrefs.GetString("Data" + number).</param>
+        public static void AddCharacterButton(string mod, string id, Texture2D icon, Action<int> click, Func<bool> when = null)
+        {
+            Add(Buttons.Character, new Buttons.Entry { Mod = mod, Id = id, Icon = icon, Click = click, When = when });
+        }
+
+        private static void Add(List<Buttons.Entry> list, Buttons.Entry one)
+        {
+            if (list.Any(e => e.Name == one.Name)) Report(one.Mod, "It adds the button \"" + one.Id + "\" twice, so only the first one counts.");
+            else list.Add(one);
+        }
+
         /// <summary>The number of an added item in the game's list, or -1 if it could not be added.</summary>
         public static int ItemNumber(string mod, string id)
         {

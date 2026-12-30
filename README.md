@@ -9,9 +9,12 @@ Mods hand the library what they want to add or change, and it takes care that th
 - **Add** items, heads for the character customizer, places on the map, pictures and models
 - **Change** items that are already in the game, and replace pictures and models
 - **Keep** things in each character's save
-- **Windows** in the style of the game
+- **Windows** in the style of the game, with its sounds
+- **Buttons** in the pause menu, on the map and in the list of characters, side by side and never on top of each other
 
 If two mods want the same thing, the game goes on and [BHL Mod Manager](https://github.com/Master3307/BHL-Mod-Manager) shows which ones. Saves stay usable without mods. None of the game's files are changed.
+
+It also mends a mistake of the game itself: if you moved the mouse while holding the bin beside a character, the game could freeze.
 
 Players need it if another mod asks for it. It also has a menu that opens all other mod menus, with <kbd>F2</kbd>:
 

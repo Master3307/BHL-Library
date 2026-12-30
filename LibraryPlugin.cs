@@ -11,7 +11,7 @@ using UnityEngine;
 namespace BattleheartMods
 {
     /// <summary>Puts everything mods have added into the game, and keeps it out of the game's own part of the saves.</summary>
-    [BepInPlugin(Library.Guid, "BHL Library", "1.0.0")]
+    [BepInPlugin(Library.Guid, "BHL Library", "1.1.0")]
     public class LibraryPlugin : BaseUnityPlugin
     {
         // What the hero wears and wields. Each holds the number of an item, or -1.
@@ -50,6 +50,35 @@ namespace BattleheartMods
             var harmony = new Harmony(Info.Metadata.GUID);
             Install(harmony);
             Panel.Install(harmony);
+            Buttons.Install(harmony);
+            harmony.Patch(AccessTools.Method("MotherBrain_FileIO:delayedAction"), prefix: new HarmonyMethod(typeof(LibraryPlugin), nameof(KeepStill)));
+        }
+
+        /// <summary>
+        /// Repairs a mistake of the game: if the mouse drifts while it holds the bin, the game deletes the character and starts
+        /// to scroll at once. Scrolling closes the row, the deleting fails without it, and the game never takes a click again.
+        /// </summary>
+        private static void KeepStill(int whichAction, ref Vector2 ___contactPosition, Vector2 ___TouchPosition)
+        {
+            if (whichAction == 2) ___contactPosition = ___TouchPosition;
+        }
+
+        private void OnGUI()
+        {
+            Buttons.DrawMap();
+        }
+
+        /// <summary>One of the pictures inside the library.</summary>
+        internal static Texture2D Picture(string name)
+        {
+            var picture = new Texture2D(2, 2, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+            using (var stream = typeof(LibraryPlugin).Assembly.GetManifestResourceStream(name))
+            {
+                var data = new byte[stream.Length];
+                stream.Read(data, 0, data.Length);
+                picture.LoadImage(data);
+            }
+            return picture;
         }
 
         private void Update()
