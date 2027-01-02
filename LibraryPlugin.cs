@@ -12,7 +12,7 @@ using UnityEngine;
 namespace BattleheartMods
 {
     /// <summary>Puts everything mods have added into the game, and keeps it out of the game's own part of the saves.</summary>
-    [BepInPlugin(Library.Guid, "BHL Library", "1.1.1")]
+    [BepInPlugin(Library.Guid, "BHL Library", "1.1.2")]
     public class LibraryPlugin : BaseUnityPlugin
     {
         // What the hero wears and wields. Each holds the number of an item, or -1.
@@ -179,6 +179,7 @@ namespace BattleheartMods
             var heads = database.Field("heads");
             Library.GameHeads = ((Array)heads.GetValue()).Length;
             Fill(heads, Library.Heads, "head", (list, head) => head.LikeHead, null);
+            foreach (var head in Library.Heads.Where(h => h.Place.y >= 0)) Library.AddHat(head.Mod, (Array)heads.GetValue(), head);
 
             Towns.Clear();
             var towns = ((Array)database.Field("zones").Field("zones").GetValue()).Cast<object>().ToArray();
@@ -228,7 +229,7 @@ namespace BattleheartMods
             }
         }
 
-        private static string Name(object entry, string field)
+        internal static string Name(object entry, string field)
         {
             return Traverse.Create(entry).Field(field).GetValue<string>();
         }

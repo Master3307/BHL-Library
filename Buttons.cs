@@ -211,8 +211,9 @@ namespace BattleheartMods
                 var icon = new GameObject("icon").AddComponent<SpriteRenderer>();
                 icon.sprite = Whole(wanted[i].Icon);
                 icon.color = new Color(.863f, .796f, .639f); // the paper on the buttons beside it
-                icon.sortingOrder = 1;
                 icon.transform.SetParent(button, false);
+                // In front of the frame by its place. A sorting order would also put it in front of the black the game fades with.
+                icon.transform.localPosition = new Vector3(0, 0, -.02f);
                 icon.transform.localScale = Vector3.one * .72f;
                 button.rotation = view.transform.rotation;
                 button.localScale = Vector3.one * shape.size.y * .975f; // the bounds are a little larger than the frame one sees

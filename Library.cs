@@ -240,6 +240,26 @@ namespace BattleheartMods
             return one == null ? new Vector2(-1, -1) : one.Place;
         }
 
+        /// <summary>
+        /// Under a hat, the game takes the model with "_hat" behind its name, and stops for good if there is none. For a mod that
+        /// forgot it: the one of the head it is a copy of, in the picture of the new head.
+        /// </summary>
+        internal static void AddHat(string mod, Array heads, Added head)
+        {
+            var path = LibraryPlugin.Name(heads.GetValue((int)head.Place.y), "headModel");
+            if (!Files.ContainsKey(path) || Files.ContainsKey(path + "_hat")) return;
+            var like = LibraryPlugin.Name(heads.GetValue(head.LikeHead), "headModel") + "_hat";
+            AddFile(mod, path + "_hat", () =>
+            {
+                var shelf = new GameObject("BHL hat");
+                shelf.SetActive(false);
+                Object.DontDestroyOnLoad(shelf);
+                var hat = (GameObject)Object.Instantiate(Resources.Load(like), shelf.transform);
+                hat.GetComponentInChildren<Renderer>(true).sharedMaterial = ((GameObject)Resources.Load(path)).GetComponentInChildren<Renderer>(true).sharedMaterial;
+                return hat;
+            });
+        }
+
         /// <summary>Stands in front of Resources.Load.</summary>
         internal static bool LoadFile(string path, ref Object __result)
         {
