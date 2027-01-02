@@ -14,10 +14,6 @@ Mods hand the library what they want to add or change, and it takes care that th
 
 If two mods want the same thing, the game goes on and [BHL Mod Manager](https://github.com/Master3307/BHL-Mod-Manager) shows which ones. Saves stay usable without mods. None of the game's files are changed.
 
-It also mends two mistakes of the game itself. If you moved the mouse while holding the bin beside a character, the game could freeze.
-
-The game keeps 20 characters. When all places are taken, "New", "Copy" and "New Game+" now say so. Without the library, the game lets you make another character and then drops it without a word.
-
 Players need it if another mod asks for it. It also has a menu that opens all other mod menus, with <kbd>F2</kbd>:
 
 <p align="center"><img src="screenshots/menus.png" alt="A menu with a button for each mod that has a menu" width="600"></p>

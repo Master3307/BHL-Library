@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -12,7 +11,7 @@ using UnityEngine;
 namespace BattleheartMods
 {
     /// <summary>Puts everything mods have added into the game, and keeps it out of the game's own part of the saves.</summary>
-    [BepInPlugin(Library.Guid, "BHL Library", "1.1.2")]
+    [BepInPlugin(Library.Guid, "BHL Library", "1.1.3")]
     public class LibraryPlugin : BaseUnityPlugin
     {
         // What the hero wears and wields. Each holds the number of an item, or -1.
@@ -52,37 +51,6 @@ namespace BattleheartMods
             Install(harmony);
             Panel.Install(harmony);
             Buttons.Install(harmony);
-            harmony.Patch(AccessTools.Method("MotherBrain_FileIO:delayedAction"), prefix: new HarmonyMethod(typeof(LibraryPlugin), nameof(KeepStill)));
-            harmony.Patch(AccessTools.Method("MotherBrain_FileIO:delayedAction"), prefix: new HarmonyMethod(typeof(LibraryPlugin), nameof(AnyRoom)));
-        }
-
-        /// <summary>
-        /// Repairs a mistake of the game: if the mouse drifts while it holds the bin, the game deletes the character and starts
-        /// to scroll at once. Scrolling closes the row, the deleting fails without it, and the game never takes a click again.
-        /// </summary>
-        private static void KeepStill(int whichAction, ref Vector2 ___contactPosition, Vector2 ___TouchPosition)
-        {
-            if (whichAction == 2) ___contactPosition = ___TouchPosition;
-        }
-
-        /// <summary>
-        /// The game keeps 20 characters. Without room it lets you make another one, name it, and then drops it without a word.
-        /// So "New", "Copy" and "New Game+" say it right away.
-        /// </summary>
-        private static bool AnyRoom(object __instance, int whichAction, ref IEnumerator __result)
-        {
-            const int copy = 0, make = 3, plus = 4;
-            if (whichAction != copy && whichAction != make && whichAction != plus) return true;
-            for (var slot = 1; slot <= 20; slot++) if (!PlayerPrefs.HasKey("Data" + slot)) return true;
-
-            var page = Traverse.Create(__instance);
-            page.Method("triggerTextMessage", "All 20 places are taken").GetValue();
-            page.Field("textMessageTimer").SetValue(2.5f);
-            page.Field("editingSlot").SetValue(-1);
-            page.Field("editingSlotScript").SetValue(null);
-            page.Method("unDimAll").GetValue();
-            __result = new object[0].GetEnumerator(); // the game starts whatever it gets, so it needs something that ends at once
-            return false;
         }
 
         private void OnGUI()
